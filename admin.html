@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Panel Panitia — WEE SOKU</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0b3d3b; --bg-deep:#082e2c; --card:#0f4a46; --card-line:rgba(247,240,222,0.10);
+    --gold:#f0b429; --gold-soft:#f7d685; --coral:#ff6b4a; --cream:#f7f0de; --muted:#a9cdc6;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:
+      radial-gradient(circle at 15% -10%, rgba(240,180,41,0.16), transparent 45%),
+      radial-gradient(circle at 100% 0%, rgba(255,107,74,0.12), transparent 40%),
+      var(--bg);
+    color:var(--cream); font-family:'Inter',sans-serif; min-height:100vh; padding-bottom:60px;
+  }
+  .wrap{max-width:720px;margin:0 auto;padding:0 20px;}
+  header{padding:26px 20px 6px;text-align:center;}
+  .eyebrow{font-size:12px;letter-spacing:.2em;color:var(--gold-soft);text-transform:uppercase;font-weight:600;}
+  h1.brand{
+    font-family:'Baloo 2',sans-serif;font-weight:800;font-size:clamp(26px,7vw,38px);
+    margin:6px 0 0;color:var(--cream);
+  }
+  h1.brand span{color:var(--gold);}
+  .sub{color:var(--muted);font-size:13.5px;margin-top:6px;}
+
+  main{max-width:720px;margin:0 auto;padding:22px 20px 0;}
+
+  .stat-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:24px;}
+  .stat{
+    background:var(--card);border:1.5px solid var(--card-line);border-radius:16px;
+    padding:16px;text-align:center;
+  }
+  .stat .num{font-family:'Baloo 2',sans-serif;font-size:28px;font-weight:700;color:var(--gold);}
+  .stat .label{font-size:12px;color:var(--muted);margin-top:2px;}
+
+  h2.section-title{font-family:'Baloo 2',sans-serif;font-size:18px;margin:0 0 12px;}
+
+  .bars{display:flex;flex-direction:column;gap:12px;margin-bottom:28px;}
+  .bar-row{
+    background:var(--card);border:1.5px solid var(--card-line);border-radius:14px;
+    padding:14px 16px;position:relative;overflow:hidden;
+  }
+  .bar-row.leading{border-color:var(--gold);}
+  .bar-top{display:flex;justify-content:space-between;align-items:center;font-size:14px;margin-bottom:8px;position:relative;z-index:2;}
+  .bar-top .lbl{font-family:'Baloo 2',sans-serif;font-weight:600;}
+  .bar-top .crown{margin-left:6px;}
+  .bar-top .count{color:var(--gold-soft);font-weight:700;}
+  .bar-track{height:8px;background:rgba(247,240,222,0.08);border-radius:99px;overflow:hidden;position:relative;z-index:2;}
+  .bar-fill{height:100%;background:linear-gradient(90deg,var(--coral),var(--gold));border-radius:99px;width:0%;transition:width .5s ease;}
+
+  .winner-box{
+    background:linear-gradient(160deg, rgba(240,180,41,0.14), var(--card));
+    border:1.5px solid var(--gold); border-radius:18px; padding:20px; margin-bottom:26px;
+    text-align:center;
+  }
+  .winner-box .tag{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--gold-soft);font-weight:700;}
+  .winner-box .prize-name{font-family:'Baloo 2',sans-serif;font-size:24px;font-weight:800;margin-top:6px;}
+  .winner-box .prize-sub{color:var(--muted);font-size:13px;margin-top:4px;}
+
+  .draw-btn{
+    width:100%;padding:16px;border:none;border-radius:14px;
+    background:linear-gradient(90deg,var(--gold),var(--gold-soft));
+    color:#2a2109;font-family:'Baloo 2',sans-serif;font-weight:700;font-size:16px;
+    cursor:pointer;box-shadow:0 12px 26px -12px rgba(240,180,41,0.6);margin-bottom:10px;
+  }
+  .draw-btn:disabled{opacity:.4;cursor:not-allowed;box-shadow:none;}
+  .hint-small{font-size:12px;color:var(--muted);text-align:center;margin-bottom:26px;}
+
+  /* Draw stage */
+  .stage{
+    display:none;
+    background:var(--bg-deep);
+    border:1.5px solid var(--card-line);
+    border-radius:20px;padding:30px 18px;text-align:center;margin-bottom:26px;
+    position:relative;overflow:hidden;
+  }
+  .stage .stage-label{font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--gold-soft);font-weight:700;}
+  .reel{
+    margin-top:16px;height:64px;overflow:hidden;position:relative;
+    border-top:1.5px dashed var(--card-line); border-bottom:1.5px dashed var(--card-line);
+  }
+  .reel-inner{
+    font-family:'Baloo 2',sans-serif;font-weight:700;font-size:26px;
+    color:var(--cream); padding:18px 0;
+  }
+  .reel-inner.spinning{ filter:blur(1.5px); }
+  .winner-reveal{display:none;margin-top:18px;}
+  .winner-reveal .crown-big{font-size:38px;}
+  .winner-reveal .wname{font-family:'Baloo 2',sans-serif;font-size:26px;font-weight:800;color:var(--gold);margin-top:6px;}
+  .winner-reveal .wphone{color:var(--muted);font-size:13px;margin-top:4px;}
+
+  canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:50;display:none;}
+
+  .list-toggle{
+    background:transparent;border:1.5px solid var(--card-line);color:var(--muted);
+    padding:10px 16px;border-radius:12px;font-size:13px;cursor:pointer;width:100%;
+    font-family:'Inter',sans-serif;margin-bottom:12px;
+  }
+  .participants{display:none;margin-bottom:26px;}
+  .p-row{
+    display:flex;justify-content:space-between;align-items:center;
+    padding:10px 14px;border-bottom:1px solid var(--card-line);font-size:13.5px;
+  }
+  .p-row:last-child{border-bottom:none;}
+  .p-row .p-name{font-weight:600;}
+  .p-row .p-choice{color:var(--muted);font-size:12px;}
+
+  .danger-zone{
+    border-top:1px dashed var(--card-line);padding-top:20px;margin-top:10px;text-align:center;
+  }
+  .reset-btn{
+    background:transparent;border:1.5px solid var(--coral);color:var(--coral);
+    padding:10px 18px;border-radius:12px;font-size:13px;cursor:pointer;font-family:'Inter',sans-serif;
+  }
+  footer{text-align:center;margin-top:30px;color:rgba(169,205,198,0.5);font-size:11.5px;}
+  .empty-note{color:var(--muted);font-size:13px;text-align:center;padding:20px 0;}
+</style>
+</head>
+<body>
+
+<canvas id="confetti"></canvas>
+
+<header>
+  <div class="eyebrow">Panel Panitia</div>
+  <h1 class="brand">WEE <span>SOKU</span></h1>
+  <p class="sub">Rekap voting & undian pemenang hadiah utama</p>
+</header>
+
+<main>
+
+  <div class="stat-row">
+    <div class="stat">
+      <div class="num" id="totalVotes">0</div>
+      <div class="label">Total Peserta</div>
+    </div>
+    <div class="stat">
+      <div class="num" id="leadingCount">-</div>
+      <div class="label">Vote Hadiah Utama</div>
+    </div>
+  </div>
+
+  <h2 class="section-title">Hasil Voting</h2>
+  <div class="bars" id="bars"></div>
+
+  <div class="winner-box" id="prizeWinnerBox" style="display:none;">
+    <div class="tag">Hadiah Utama Sementara</div>
+    <div class="prize-name" id="prizeWinnerName">-</div>
+    <div class="prize-sub" id="prizeWinnerSub">-</div>
+  </div>
+
+  <button class="draw-btn" id="drawBtn" disabled>🎉 Mulai Undian Pemenang</button>
+  <p class="hint-small">Undian akan memilih 1 pemenang secara acak dari peserta yang memilih hadiah utama.</p>
+
+  <div class="stage" id="stage">
+    <div class="stage-label">Sedang mengundi...</div>
+    <div class="reel">
+      <div class="reel-inner" id="reelInner">-</div>
+    </div>
+    <div class="winner-reveal" id="winnerReveal">
+      <div class="crown-big">👑</div>
+      <div class="wname" id="wName">-</div>
+      <div class="wphone" id="wPhone">-</div>
+    </div>
+  </div>
+
+  <button class="list-toggle" id="listToggle">Tampilkan daftar peserta</button>
+  <div class="participants" id="participants"></div>
+
+  <div class="danger-zone">
+    <button class="reset-btn" id="resetBtn">Reset Semua Data Event</button>
+  </div>
+
+</main>
+
+<footer>WEE SOKU © 2026 — Panel Panitia</footer>
+
+<script>
+  const STORAGE_KEY = 'weesoku_votes';
+  const PRIZES = [
+    { value:'Dana 10K', label:'Saldo DANA 10K', emoji:'💰' },
+    { value:'Pulsa 10K', label:'Pulsa 10K', emoji:'📶' },
+    { value:'80 Diamond FF', label:'80 Diamond FF', emoji:'💎' },
+    { value:'Paket Internet', label:'Paket Internet', emoji:'🌐' },
+  ];
+
+  function getVotes(){
+    try{ return JSON.parse(localStorage.getItem(STORAGE_KEY)) || []; }
+    catch(e){ return []; }
+  }
+
+  function tally(votes){
+    const counts = {};
+    PRIZES.forEach(p => counts[p.value] = 0);
+    votes.forEach(v => { if(counts[v.choice] !== undefined) counts[v.choice]++; });
+    return counts;
+  }
+
+  function getLeadingPrize(counts){
+    let max = -1, leaders = [];
+    Object.entries(counts).forEach(([k,v]) => {
+      if(v > max){ max = v; leaders = [k]; }
+      else if(v === max){ leaders.push(k); }
+    });
+    if(max <= 0) return null;
+    return { value: leaders[0], count: max, tied: leaders.length > 1, leaders };
+  }
+
+  function render(){
+    const votes = getVotes();
+    const counts = tally(votes);
+    const total = votes.length;
+    const maxCount = Math.max(1, ...Object.values(counts));
+    const leading = getLeadingPrize(counts);
+
+    document.getElementById('totalVotes').textContent = total;
+
+    const barsEl = document.getElementById('bars');
+    barsEl.innerHTML = '';
+    PRIZES.forEach(p => {
+      const c = counts[p.value];
+      const isLeading = leading && p.value === leading.value;
+      const row = document.createElement('div');
+      row.className = 'bar-row' + (isLeading ? ' leading' : '');
+      row.innerHTML = `
+        <div class="bar-top">
+          <span class="lbl">${p.emoji} ${p.label}${isLeading ? '<span class="crown">👑</span>' : ''}</span>
+          <span class="count">${c}</span>
+        </div>
+        <div class="bar-track"><div class="bar-fill" style="width:${(c/maxCount*100)}%"></div></div>
+      `;
+      barsEl.appendChild(row);
+    });
+
+    const winnerBox = document.getElementById('prizeWinnerBox');
+    const drawBtn = document.getElementById('drawBtn');
+    if(leading){
+      const prizeInfo = PRIZES.find(p => p.value === leading.value);
+      winnerBox.style.display = 'block';
+      document.getElementById('prizeWinnerName').textContent = prizeInfo.emoji + ' ' + prizeInfo.label;
+      document.getElementById('prizeWinnerSub').textContent = leading.tied
+        ? `Seri dengan ${leading.leaders.length} hadiah lain — akan dipilih otomatis salah satu`
+        : `${leading.count} vote — hadiah ini akan diundi`;
+      document.getElementById('leadingCount').textContent = leading.count;
+      const eligible = votes.filter(v => v.choice === leading.value);
+      drawBtn.disabled = eligible.length === 0;
+    } else {
+      winnerBox.style.display = 'none';
+      document.getElementById('leadingCount').textContent = '-';
+      drawBtn.disabled = true;
+    }
+
+    renderParticipants(votes);
+  }
+
+  function renderParticipants(votes){
+    const el = document.getElementById('participants');
+    if(votes.length === 0){
+      el.innerHTML = '<div class="empty-note">Belum ada peserta yang vote.</div>';
+      return;
+    }
+    el.innerHTML = votes.slice().reverse().map(v => {
+      const prizeInfo = PRIZES.find(p => p.value === v.choice);
+      return `<div class="p-row">
+        <span class="p-name">${escapeHtml(v.name)}</span>
+        <span class="p-choice">${prizeInfo ? prizeInfo.emoji : ''} ${escapeHtml(v.choice)}</span>
+      </div>`;
+    }).join('');
+  }
+
+  function escapeHtml(str){
+    const d = document.createElement('div');
+    d.textContent = str;
+    return d.innerHTML;
+  }
+
+  document.getElementById('listToggle').addEventListener('click', (e) => {
+    const el = document.getElementById('participants');
+    const showing = el.style.display === 'block';
+    el.style.display = showing ? 'none' : 'block';
+    e.target.textContent = showing ? 'Tampilkan daftar peserta' : 'Sembunyikan daftar peserta';
+  });
+
+  document.getElementById('resetBtn').addEventListener('click', () => {
+    if(confirm('Yakin ingin menghapus SEMUA data vote & undian? Tindakan ini tidak bisa dibatalkan.')){
+      localStorage.removeItem(STORAGE_KEY);
+      document.getElementById('stage').style.display = 'none';
+      document.getElementById('winnerReveal').style.display = 'none';
+      render();
+    }
+  });
+
+  // ---- Draw logic ----
+  document.getElementById('drawBtn').addEventListener('click', () => {
+    const votes = getVotes();
+    const counts = tally(votes);
+    const leading = getLeadingPrize(counts);
+    if(!leading) return;
+
+    const eligible = votes.filter(v => v.choice === leading.value);
+    if(eligible.length === 0) return;
+
+    document.getElementById('drawBtn').disabled = true;
+    document.getElementById('stage').style.display = 'block';
+    document.getElementById('winnerReveal').style.display = 'none';
+    const reel = document.getElementById('reelInner');
+    reel.classList.add('spinning');
+
+    const winner = eligible[Math.floor(Math.random() * eligible.length)];
+
+    let ticks = 0;
+    const totalTicks = 28;
+    const interval = setInterval(() => {
+      const random = eligible[Math.floor(Math.random() * eligible.length)];
+      reel.textContent = random.name;
+      ticks++;
+      if(ticks >= totalTicks){
+        clearInterval(interval);
+        reel.textContent = winner.name;
+        reel.classList.remove('spinning');
+        setTimeout(() => {
+          document.getElementById('wName').textContent = winner.name;
+          document.getElementById('wPhone').textContent = winner.phone;
+          document.getElementById('winnerReveal').style.display = 'block';
+          launchConfetti();
+          document.getElementById('drawBtn').disabled = false;
+          document.getElementById('drawBtn').textContent = '🔁 Undi Ulang';
+        }, 350);
+      }
+    }, 90);
+  });
+
+  // ---- Confetti ----
+  function launchConfetti(){
+    const canvas = document.getElementById('confetti');
+    canvas.style.display = 'block';
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+    const ctx = canvas.getContext('2d');
+    const colors = ['#f0b429','#f7d685','#ff6b4a','#f7f0de'];
+    const particles = Array.from({length:140}, () => ({
+      x: Math.random() * canvas.width,
+      y: -20 - Math.random() * canvas.height * 0.5,
+      w: 6 + Math.random() * 6,
+      h: 8 + Math.random() * 10,
+      color: colors[Math.floor(Math.random()*colors.length)],
+      speedY: 2 + Math.random() * 3,
+      speedX: -2 + Math.random() * 4,
+      rot: Math.random() * 360,
+      rotSpeed: -6 + Math.random() * 12,
+    }));
+    let frame = 0;
+    const maxFrames = 160;
+    function tick(){
+      ctx.clearRect(0,0,canvas.width,canvas.height);
+      particles.forEach(p => {
+        p.x += p.speedX; p.y += p.speedY; p.rot += p.rotSpeed;
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.rot * Math.PI/180);
+        ctx.fillStyle = p.color;
+        ctx.fillRect(-p.w/2, -p.h/2, p.w, p.h);
+        ctx.restore();
+      });
+      frame++;
+      if(frame < maxFrames){
+        requestAnimationFrame(tick);
+      } else {
+        canvas.style.display = 'none';
+        ctx.clearRect(0,0,canvas.width,canvas.height);
+      }
+    }
+    tick();
+  }
+
+  window.addEventListener('storage', render);
+  render();
+  setInterval(render, 2000);
+</script>
+
+</body>
+</html>
